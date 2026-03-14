@@ -1,22 +1,23 @@
+from typing import Any, List, Optional
+
 from pydantic import BaseModel, Field
-from typing import List
 
 
 class ChatMessageCreateRequest(BaseModel):
-    """Request model for creating a chat message."""
-    sender: str = Field(..., description="user or assistant")
-    message: str
+    """AI-aligned request model for chat messages."""
+    plant_id: str = Field(..., description="MongoDB ObjectId of the plant thread")
+    message: str = Field(..., min_length=1, max_length=2000)
 
 
 class ChatMessageResponse(BaseModel):
-    """Response model for chat message data."""
-    id: str = Field(..., alias="_id")
-    sender: str
-    message: str
-    timestamp: str
-
-    class Config:
-        populate_by_name = True
+    """AI chat message DTO."""
+    id: Any
+    plant_id: str
+    user_id: Optional[str] = None
+    role: str = Field(..., description="user | assistant | scan_event")
+    content: str
+    scan_id: Optional[Any] = None
+    created_at: Any
 
 
 class ChatMessagesListResponse(BaseModel):
@@ -25,11 +26,17 @@ class ChatMessagesListResponse(BaseModel):
 
 
 class ChatSendMessageRequest(BaseModel):
-    """Request model for sending a message (user message)."""
+    """Request model for sending a message to the AI assistant."""
+    plant_id: str = Field(..., description="MongoDB ObjectId of the plant thread")
     message: str = Field(..., min_length=1, max_length=2000)
 
 
 class ChatSendMessageResponse(BaseModel):
-    """Response model for sending a message."""
-    user_message: ChatMessageResponse
-    assistant_message: ChatMessageResponse
+    """Response model matching /ai/chat output shape."""
+    response: str
+    messages: List[ChatMessageResponse]
+
+
+class ChatClearMessagesResponse(BaseModel):
+    """Response model for clearing a plant conversation."""
+    deleted_count: int
