@@ -1,0 +1,26 @@
+from datetime import datetime
+from typing import Optional
+from pydantic import BaseModel, Field
+
+
+class Plant(BaseModel):
+    """MongoDB Plant model."""
+    id: Optional[str] = Field(default=None, alias="_id")
+    user_id: str  # Reference to user who owns this plant
+    name: str
+    type: str  # Succulent, Fern, Flowering, Vegetable, Herb, Tree
+    location: str  # Indoor or Outdoor
+    healthScore: int = 75  # 0-100
+    image: Optional[str] = None
+    lastWatered: str  # ISO date string
+    nextWaterDate: str  # ISO date string
+    sunlight: str
+    wateringFrequency: str
+    fertilizeFrequency: str
+    notes: Optional[str] = None
+    addedDate: str  # ISO date string
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Config:
+        populate_by_name = True

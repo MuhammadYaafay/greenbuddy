@@ -1,0 +1,63 @@
+import json
+from typing import List
+
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables."""
+    
+    # Database
+    MONGODB_URL: str = "mongodb://localhost:27017"
+    MONGODB_DB_NAME: str = "greenbuddy"
+    
+    # Security
+    SECRET_KEY: str = "your-secret-key-change-this-in-production"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    
+    # Server
+    HOST: str = "0.0.0.0"
+    PORT: int = 8000
+    
+    # CORS (.env may provide comma-separated or JSON array values)
+    ALLOWED_ORIGINS: str = (
+        "http://localhost:19000,"
+        "http://localhost:19001,"
+        "http://localhost:3000,"
+        "exp://,"
+        "http://127.0.0.1:19000"
+    )
+
+    @property
+    def allowed_origins_list(self) -> List[str]:
+        """Normalize allowed origins from JSON array or comma-separated string."""
+        raw = (self.ALLOWED_ORIGINS or "").strip()
+        if not raw:
+            return []
+
+        # JSON array format: ["http://localhost:3000", "exp://"]
+        if raw.startswith("[") and raw.endswith("]"):
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, list):
+                    return [str(origin).strip() for origin in parsed if str(origin).strip()]
+            except json.JSONDecodeError:
+                # Fall through to relaxed comma parsing below.
+                pass
+
+            # Relaxed list parsing for values like ['http://a', 'http://b']
+            raw = raw[1:-1]
+
+        return [
+            origin.strip().strip('"').strip("'")
+            for origin in raw.split(",")
+            if origin.strip().strip('"').strip("'")
+        ]
+    
+    class Config:
+        env_file = ".env"
+        case_sensitive = True
+
+
+settings = Settings()
