@@ -1,5 +1,6 @@
 import json
 from typing import List
+from pathlib import Path
 
 from pydantic_settings import BaseSettings
 
@@ -19,6 +20,10 @@ class Settings(BaseSettings):
     # Server
     HOST: str = "0.0.0.0"
     PORT: int = 8000
+
+    # LLM / AI micro-service
+    AI_SERVICE_URL: str = "http://localhost:8001"
+    AI_SERVICE_TIMEOUT: float = 120.0
     
     # CORS (.env may provide comma-separated or JSON array values)
     ALLOWED_ORIGINS: str = (
@@ -56,8 +61,9 @@ class Settings(BaseSettings):
         ]
     
     class Config:
-        env_file = ".env"
+        env_file = str(Path(__file__).resolve().parents[3] / ".env")
         case_sensitive = True
+        extra = "ignore"
 
 
 settings = Settings()

@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from core.config import settings
 from core.database import connect_to_mongo, close_mongo_connection
-from routers import auth, plants, scans, alerts, care, chat
+from routers import auth, plants, scans, alerts, care, chat, ai
 
 # Lifespan context manager for startup/shutdown events
 @asynccontextmanager
@@ -40,6 +40,7 @@ app.include_router(scans.router)
 app.include_router(alerts.router)
 app.include_router(care.router)
 app.include_router(chat.router)
+app.include_router(ai.router)
 
 
 # Health check endpoint

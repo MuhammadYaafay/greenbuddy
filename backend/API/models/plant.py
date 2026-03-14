@@ -10,7 +10,9 @@ class Plant(BaseModel):
     name: str
     type: str  # Succulent, Fern, Flowering, Vegetable, Herb, Tree
     location: str  # Indoor or Outdoor
-    healthScore: int = 75  # 0-100
+    age_months: Optional[int] = None  # Plant age in months — used by AI scan/chat prompts
+    healthScore: int = 75  # 0-100 display score
+    health_score: float = 0.75  # 0.0-1.0 float score as stored/updated by the AI scan layer
     image: Optional[str] = None
     lastWatered: str  # ISO date string
     nextWaterDate: str  # ISO date string
