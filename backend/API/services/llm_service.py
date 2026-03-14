@@ -42,9 +42,11 @@ class _EmbeddedAIEngine:
 			from ai_service.rag.retriever import RAGRetriever
 
 			rag_retriever: Any = RAGRetriever()
+			rag_enabled = True
 		except Exception as exc:
 			LOGGER.warning("RAG retriever unavailable; continuing without RAG context: %s", exc)
 			rag_retriever = _NoopRAGRetriever()
+			rag_enabled = False
 
 		history_manager = HistoryManager(database=ai_database, gemini_client=self._gemini_client)
 
@@ -52,6 +54,7 @@ class _EmbeddedAIEngine:
 			database=ai_database,
 			vision_client=self._vision_client,
 			rag_retriever=rag_retriever,
+			rag_enabled=rag_enabled,
 			gemini_client=self._gemini_client,
 		)
 		self._chat_agent = ChatAgent(

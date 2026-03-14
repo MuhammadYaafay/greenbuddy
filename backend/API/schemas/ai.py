@@ -59,7 +59,7 @@ class ScanReport(BaseModel):
     summary: str
     confidence_breakdown: ConfidenceBreakdown
     affected_areas: List[str]
-    treatment_plan: List[TreatmentStep]
+    treatment_plan: List[TreatmentStep] = Field(min_length=1)
     recommended_actions: RecommendedActions
     verified_sources: List[str]
     health_score: float = Field(ge=0.0, le=1.0)

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 from pydantic import ValidationError
 
@@ -36,11 +36,13 @@ class ScanAgent:
         database: AIDatabase,
         vision_client: VisionClient,
         rag_retriever: Any,
+        rag_enabled: bool,
         gemini_client: GeminiClient,
     ) -> None:
         self._database = database
         self._vision = vision_client
         self._rag = rag_retriever
+        self._rag_enabled = rag_enabled
         self._gemini = gemini_client
 
     @staticmethod
@@ -85,6 +87,88 @@ class ScanAgent:
             f"{date_str}: Detected {disease} ({severity} severity, {confidence_pct}% confidence). "
             f"Treatment: {first_treatment}."
         )
+
+    @staticmethod
+    def _normalize_token(value: Any) -> str:
+        return str(value or "").strip().lower().replace("-", " ").replace("_", " ")
+
+    @classmethod
+    def _is_plant_mismatch(cls, profile_type: Any, detected_plant: Any) -> bool:
+        expected = cls._normalize_token(profile_type)
+        detected = cls._normalize_token(detected_plant)
+        if not expected or not detected:
+            return False
+        if expected in detected or detected in expected:
+            return False
+        return True
+
+    @staticmethod
+    def _generic_safe_treatment_steps() -> List[Dict[str, Any]]:
+        return [
+            {
+                "step": 1,
+                "action": "Isolate the plant and remove visibly affected leaves with sterilized scissors.",
+                "timing": "Immediately",
+                "source": "Safe fallback protocol",
+            },
+            {
+                "step": 2,
+                "action": "Avoid overhead watering; water at soil level and improve airflow around the plant.",
+                "timing": "Next 7 days",
+                "source": "Safe fallback protocol",
+            },
+            {
+                "step": 3,
+                "action": "Monitor symptom progression daily and re-scan in 7 days for a more confident diagnosis.",
+                "timing": "Daily monitoring",
+                "source": "Safe fallback protocol",
+            },
+        ]
+
+    @staticmethod
+    def _extract_sources(rag_chunks: List[Dict[str, Any]]) -> List[str]:
+        sources: List[str] = []
+        for chunk in rag_chunks:
+            source = str(chunk.get("source") or "").strip()
+            if not source:
+                continue
+            page = chunk.get("page_number")
+            label = f"{source} (p. {page})" if page not in (None, "", "N/A") else source
+            if label not in sources:
+                sources.append(label)
+        return sources
+
+    def _enforce_report_minimums(
+        self,
+        report_dict: Dict[str, Any],
+        rag_chunks: List[Dict[str, Any]],
+        plant_type: Any,
+        detected_plant: Any,
+    ) -> Dict[str, Any]:
+        patched = dict(report_dict)
+
+        treatment_plan = patched.get("treatment_plan")
+        if not isinstance(treatment_plan, list):
+            treatment_plan = []
+
+        if not treatment_plan or self._is_plant_mismatch(plant_type, detected_plant):
+            patched["treatment_plan"] = self._generic_safe_treatment_steps()
+        else:
+            patched["treatment_plan"] = treatment_plan
+
+        verified_sources = patched.get("verified_sources")
+        if not isinstance(verified_sources, list):
+            verified_sources = []
+
+        if self._rag_enabled and not verified_sources:
+            retrieved_sources = self._extract_sources(rag_chunks)
+            if not retrieved_sources:
+                retrieved_sources = ["RAG knowledge base fallback (no high-score chunk returned)"]
+            patched["verified_sources"] = retrieved_sources
+        else:
+            patched["verified_sources"] = verified_sources
+
+        return patched
 
     async def run(self, plant_id: str, image_base64: str, heatmap_url: str | None = None) -> Dict[str, Any]:
         plant = await self._database.get_plant_by_id(plant_id)
@@ -136,6 +220,13 @@ class ScanAgent:
             except Exception as exc:
                 LOGGER.error("Gemini raw response on JSON parse failure: %s", raw_response)
                 raise AIServiceUnavailableError("Gemini returned invalid JSON after retry") from exc
+
+        report_dict = self._enforce_report_minimums(
+            report_dict=report_dict,
+            rag_chunks=rag_chunks,
+            plant_type=plant.get("type"),
+            detected_plant=vision_result.plant,
+        )
 
         try:
             report = ScanReport.model_validate(report_dict)
