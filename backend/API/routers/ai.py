@@ -10,6 +10,7 @@ Swagger tags: "ai"
 """
 
 import base64
+import logging
 from json import JSONDecodeError
 
 from fastapi import APIRouter, BackgroundTasks, Depends, status
@@ -25,6 +26,8 @@ from services.llm_service import LLMService
 from services.rate_limit_service import rate_limiter
 
 router = APIRouter(prefix="/ai", tags=["ai"])
+
+LOGGER = logging.getLogger(__name__)
 
 
 def _pick_form_value(form: dict, *keys: str) -> str | None:

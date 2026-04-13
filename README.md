@@ -101,6 +101,35 @@ Important variables to review:
 - `HUGGINGFACE_API_TOKEN`
 - `ALLOWED_ORIGINS`
 
+Optional but recommended for image storage:
+
+- `CLOUDINARY_UPLOAD_ENABLED`
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+- `CLOUDINARY_MAX_IMAGE_BYTES`
+- `CLOUDINARY_ALLOWED_FORMATS_RAW`
+
+To reduce Gemini 429/rate-limit failures, the API applies per-user throttling on
+AI endpoints. Tune with:
+
+- `AI_SCAN_RATE_LIMIT_COUNT`
+- `AI_SCAN_RATE_LIMIT_WINDOW_SECONDS`
+- `AI_CHAT_RATE_LIMIT_COUNT`
+- `AI_CHAT_RATE_LIMIT_WINDOW_SECONDS`
+
+When Cloudinary upload is enabled, `/ai/scan` and `/scans` will validate
+base64/data-URI image payloads, upload them to Cloudinary, and pass the secure
+URL to the vision pipeline. Existing public image URLs are still supported.
+For safety, local/private-network URLs (for example `localhost`, `127.0.0.1`,
+RFC1918 private IP ranges) are rejected.
+
+The same Cloudinary normalization is also applied when creating plants via
+`POST /plants`: if `image` is base64/data-URI it is uploaded and the resulting
+secure URL is what gets stored in MongoDB.
+Device-local URI formats such as `file://` or `content://` are rejected by the
+backend; the client must send base64/data-URI or a public HTTPS URL.
+
 ## Running the API
 
 The active backend app is inside `backend/API`.
