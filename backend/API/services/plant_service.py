@@ -5,6 +5,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import List
 
 from schemas.plants import PlantCreateRequest, PlantUpdateRequest
+from services.cloudinary_service import CloudinaryService
 
 
 class PlantService:
@@ -17,8 +18,17 @@ class PlantService:
     async def create_plant(self, user_id: str, request: PlantCreateRequest) -> dict:
         """Create a new plant for user."""
         now = datetime.utcnow().isoformat()
+        plant_object_id = ObjectId()
+
+        cloudinary_service = CloudinaryService()
+        image_value = await cloudinary_service.normalize_plant_image(
+            image_input=request.image or "",
+            user_id=user_id,
+            plant_id=str(plant_object_id),
+        )
         
         plant_data = {
+            "_id": plant_object_id,
             "user_id": user_id,
             "name": request.name,
             "type": request.type,
@@ -26,7 +36,7 @@ class PlantService:
             "age_months": request.age_months,  # Used by AI scan/chat prompts
             "healthScore": 75,  # Default display health score (0-100)
             "health_score": 0.75,  # Default float health score (0.0-1.0) updated by AI layer
-            "image": request.image or "",
+            "image": image_value,
             "lastWatered": now,
             "nextWaterDate": now,
             "sunlight": request.sunlight,

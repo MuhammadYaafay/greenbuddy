@@ -103,6 +103,7 @@ class LLMService:
 		heatmap_url: str | None,
 	) -> Dict[str, Any]:
 		from ai_service.agents.scan_agent import (
+			AIRateLimitError,
 			AIServiceUnavailableError,
 			PlantNotFoundError as ScanPlantNotFoundError,
 			VisionUnavailableError,
@@ -114,6 +115,12 @@ class LLMService:
 			raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Plant not found")
 		except VisionUnavailableError:
 			raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Vision model unavailable")
+		except AIRateLimitError:
+			raise HTTPException(
+				status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+				detail="AI service is temporarily rate-limited. Please retry in a minute.",
+				headers={"Retry-After": "60"},
+			)
 		except AIServiceUnavailableError:
 			raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="AI service temporarily unavailable")
 

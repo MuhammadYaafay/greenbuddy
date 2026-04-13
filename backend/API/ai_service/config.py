@@ -38,6 +38,10 @@ class Settings:
     rag_min_score: float = 0.72
     rag_top_k: int = 8
     ai_service_port: int = 8001
+    gemini_timeout_seconds: float = 30.0
+    gemini_max_retries: int = 1
+    gemini_initial_backoff_seconds: float = 1.0
+    gemini_max_backoff_seconds: float = 4.0
 
 
 def get_settings() -> Settings:
@@ -70,6 +74,10 @@ def get_settings() -> Settings:
         rag_min_score=float(os.getenv("RAG_MIN_RETRIEVAL_SCORE", "0.72")),
         rag_top_k=int(os.getenv("RAG_TOP_K", "8")),
         ai_service_port=int(os.getenv("AI_SERVICE_PORT", "8001")),
+        gemini_timeout_seconds=float(os.getenv("GEMINI_TIMEOUT_SECONDS", "30")),
+        gemini_max_retries=int(os.getenv("GEMINI_MAX_RETRIES", "1")),
+        gemini_initial_backoff_seconds=float(os.getenv("GEMINI_INITIAL_BACKOFF_SECONDS", "1")),
+        gemini_max_backoff_seconds=float(os.getenv("GEMINI_MAX_BACKOFF_SECONDS", "4")),
     )
 
 

@@ -24,6 +24,20 @@ class Settings(BaseSettings):
     # LLM / AI micro-service
     AI_SERVICE_URL: str = "http://localhost:8001"
     AI_SERVICE_TIMEOUT: float = 120.0
+
+    # API-side throttling to protect upstream Gemini limits
+    AI_SCAN_RATE_LIMIT_COUNT: int = 30
+    AI_SCAN_RATE_LIMIT_WINDOW_SECONDS: int = 60
+    AI_CHAT_RATE_LIMIT_COUNT: int = 20
+    AI_CHAT_RATE_LIMIT_WINDOW_SECONDS: int = 60
+
+    # Cloudinary uploads (optional but recommended)
+    CLOUDINARY_UPLOAD_ENABLED: bool = False
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
+    CLOUDINARY_MAX_IMAGE_BYTES: int = 8 * 1024 * 1024
+    CLOUDINARY_ALLOWED_FORMATS_RAW: str = "jpg,jpeg,png,webp"
     
     # CORS (.env may provide comma-separated or JSON array values)
     ALLOWED_ORIGINS: str = (
@@ -59,6 +73,36 @@ class Settings(BaseSettings):
             for origin in raw.split(",")
             if origin.strip().strip('"').strip("'")
         ]
+
+    @property
+    def cloudinary_allowed_formats_list(self) -> List[str]:
+        raw = (self.CLOUDINARY_ALLOWED_FORMATS_RAW or "").strip()
+        if not raw:
+            return ["jpg", "jpeg", "png", "webp"]
+        return [
+            fmt.strip().lower()
+            for fmt in raw.split(",")
+            if fmt.strip()
+        ]
+
+    @property
+    def cloudinary_allowed_mime_types(self) -> set[str]:
+        mapping = {
+            "jpg": "image/jpeg",
+            "jpeg": "image/jpeg",
+            "png": "image/png",
+            "webp": "image/webp",
+        }
+        mime_types = {
+            mapping[fmt]
+            for fmt in self.cloudinary_allowed_formats_list
+            if fmt in mapping
+        }
+        return mime_types or {"image/jpeg", "image/png", "image/webp"}
+
+    @property
+    def cloudinary_allowed_formats(self) -> tuple[str, ...]:
+        return tuple(self.cloudinary_allowed_formats_list)
     
     class Config:
         env_file = str(Path(__file__).resolve().parents[3] / ".env")

@@ -8,7 +8,7 @@ from typing import Any, Dict, List
 from pydantic import ValidationError
 
 from core.ai_database import AIDatabase
-from ai_service.gemini.client import GeminiClient, GeminiClientError
+from ai_service.gemini.client import GeminiClient, GeminiClientError, GeminiRateLimitError
 from ai_service.prompts.scan_prompt import build_scan_prompt
 from schemas.ai import ScanReport
 from ai_service.utils.scan_comparator import compare_scans
@@ -27,6 +27,11 @@ class VisionUnavailableError(Exception):
 
 
 class AIServiceUnavailableError(Exception):
+    pass
+
+
+class AIRateLimitError(Exception):
+    """Raised when the upstream AI provider (Gemini) is rate-limited."""
     pass
 
 
@@ -202,6 +207,8 @@ class ScanAgent:
 
         try:
             raw_response = await self._gemini.generate_text(prompt)
+        except GeminiRateLimitError as exc:
+            raise AIRateLimitError(str(exc)) from exc
         except GeminiClientError as exc:
             raise AIServiceUnavailableError(str(exc)) from exc
 
