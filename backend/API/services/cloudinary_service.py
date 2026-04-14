@@ -234,3 +234,27 @@ class CloudinaryService:
         image_bytes, _mime_type = self._validate_and_decode(value)
         folder = f"greenbuddy/plants/{user_id}/{plant_id}"
         return await self._upload_to_cloudinary(image_bytes=image_bytes, folder=folder)
+
+    async def normalize_user_image(self, image_input: str, user_id: str) -> str:
+        """Return a persisted user profile image URL, uploading base64/data-URI inputs when enabled."""
+        value = (image_input or "").strip()
+        if not value:
+            return ""
+
+        if self._is_local_file_reference(value):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Local file URIs are not supported. Send base64/data URI or a public image URL.",
+            )
+
+        if self._is_url(value):
+            self._validate_external_url(value)
+            return value
+
+        if not self.enabled:
+            # Backward-compatible path when Cloudinary is not configured yet.
+            return value
+
+        image_bytes, _mime_type = self._validate_and_decode(value)
+        folder = f"greenbuddy/users/{user_id}/profile"
+        return await self._upload_to_cloudinary(image_bytes=image_bytes, folder=folder)

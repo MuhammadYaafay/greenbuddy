@@ -15,6 +15,7 @@ class User(BaseModel):
     id: Optional[str] = Field(default=None, alias="_id")
     name: str
     email: str
+    image: Optional[str] = None
     password_hash: str
     preferences: UserPreferences = Field(default_factory=UserPreferences)
     created_at: datetime = Field(default_factory=datetime.utcnow)
