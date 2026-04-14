@@ -34,8 +34,8 @@ class PlantService:
             "type": request.type,
             "location": request.location,
             "age_months": request.age_months,  # Used by AI scan/chat prompts
-            "healthScore": 75,  # Default display health score (0-100)
-            "health_score": 0.75,  # Default float health score (0.0-1.0) updated by AI layer
+            "healthScore": 0,  # Starts neutral; AI scan updates this value
+            "health_score": 0.0,  # Starts neutral; AI scan updates this value
             "image": image_value,
             "lastWatered": now,
             "nextWaterDate": now,
@@ -138,8 +138,8 @@ class PlantService:
             "type": plant.get("type"),
             "location": plant.get("location"),
             "age_months": plant.get("age_months"),
-            "healthScore": plant.get("healthScore", 75),
-            "health_score": plant.get("health_score", 0.75),
+            "healthScore": plant.get("healthScore", 0),
+            "health_score": plant.get("health_score", 0.0),
             "image": plant.get("image", ""),
             "lastWatered": plant.get("lastWatered"),
             "nextWaterDate": plant.get("nextWaterDate"),

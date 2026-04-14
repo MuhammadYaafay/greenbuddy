@@ -39,7 +39,7 @@ class PlantResponse(BaseModel):
     location: str
     age_months: Optional[int] = None
     healthScore: int
-    health_score: float = 0.75
+    health_score: float = 0.0
     image: Optional[str] = None
     lastWatered: str
     nextWaterDate: str

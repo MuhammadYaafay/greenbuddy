@@ -69,13 +69,13 @@ async def create_plant(
 
         payload = {
             "name": _pick_form_value(form, "name"),
-            "type": _pick_form_value(form, "type", "plantType") or "Flowering",
-            "location": _pick_form_value(form, "location") or "Indoor",
+            "type": _pick_form_value(form, "type", "plantType"),
+            "location": _pick_form_value(form, "location"),
             "age_months": parsed_age,
             "image": parsed_image,
-            "sunlight": _pick_form_value(form, "sunlight", "sunlightExposure", "sun_light") or "Bright indirect light",
-            "wateringFrequency": _pick_form_value(form, "wateringFrequency", "watering_frequency", "waterFrequency") or "Every 5-7 days",
-            "fertilizeFrequency": _pick_form_value(form, "fertilizeFrequency", "fertilizerFrequency", "fertilize_frequency") or "Monthly",
+            "sunlight": _pick_form_value(form, "sunlight", "sunlightExposure", "sun_light"),
+            "wateringFrequency": _pick_form_value(form, "wateringFrequency", "watering_frequency", "waterFrequency"),
+            "fertilizeFrequency": _pick_form_value(form, "fertilizeFrequency", "fertilizerFrequency", "fertilize_frequency"),
             "notes": _pick_form_value(form, "notes"),
         }
     else:
