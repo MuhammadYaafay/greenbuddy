@@ -56,6 +56,7 @@ class RecommendedActions(BaseModel):
 
 
 class ScanReport(BaseModel):
+    disease: str = ""
     summary: str
     confidence_breakdown: ConfidenceBreakdown
     affected_areas: List[str]

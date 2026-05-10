@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import datetime
 from typing import Any, Dict, List
 
@@ -103,7 +104,13 @@ class ScanAgent:
         detected = cls._normalize_token(detected_plant)
         if not expected or not detected:
             return False
+        # Extract first meaningful word from detected (handles "Squash___Powdery_Mildew")
+        detected_first = re.split(r"[_\s]+", detected)[0].strip()
+        if not detected_first:
+            return False
         if expected in detected or detected in expected:
+            return False
+        if expected in detected_first or detected_first in expected:
             return False
         return True
 
@@ -156,9 +163,15 @@ class ScanAgent:
         if not isinstance(treatment_plan, list):
             treatment_plan = []
 
-        if not treatment_plan or self._is_plant_mismatch(plant_type, detected_plant):
+        # Only use safe fallback if treatment_plan is completely missing AND
+        # there is a confirmed plant type mismatch. Never replace a valid plan.
+        if not treatment_plan and self._is_plant_mismatch(plant_type, detected_plant):
+            patched["treatment_plan"] = self._generic_safe_treatment_steps()
+        elif not treatment_plan:
+            # Gemini returned empty list but no mismatch — use safe fallback
             patched["treatment_plan"] = self._generic_safe_treatment_steps()
         else:
+            # Gemini returned a real treatment plan — always keep it
             patched["treatment_plan"] = treatment_plan
 
         verified_sources = patched.get("verified_sources")
@@ -168,7 +181,7 @@ class ScanAgent:
         if self._rag_enabled and not verified_sources:
             retrieved_sources = self._extract_sources(rag_chunks)
             if not retrieved_sources:
-                retrieved_sources = ["RAG knowledge base fallback (no high-score chunk returned)"]
+                retrieved_sources = ["RAG knowledge base (no high-score chunk returned)"]
             patched["verified_sources"] = retrieved_sources
         else:
             patched["verified_sources"] = verified_sources
@@ -191,9 +204,9 @@ class ScanAgent:
 
         rag_chunks = self._rag.retrieve(
             query=f"{plant.get('type', '')} {vision_result.disease}".strip(),
-            top_k=3,
-            min_score=0.50,
-            plant_name=str(plant.get("type") or vision_result.plant),
+            top_k=None,
+            min_score=None,
+            plant_name=str(plant.get("name") or plant.get("type") or vision_result.plant),
             disease_name=vision_result.disease,
         )
         rag_context = self._rag.format_for_prompt(rag_chunks)
@@ -234,6 +247,20 @@ class ScanAgent:
             plant_type=plant.get("type"),
             detected_plant=vision_result.plant,
         )
+
+        disease_name = (
+            str(
+                report_dict.get("disease")
+                or report_dict.get("disease_name")
+                or report_dict.get("classification")
+                or report_dict.get("predicted_class")
+                or ""
+            )
+            .strip()
+        )
+        if not disease_name:
+            disease_name = str(vision_result.disease or "").strip()
+        report_dict["disease"] = disease_name
 
         try:
             report = ScanReport.model_validate(report_dict)

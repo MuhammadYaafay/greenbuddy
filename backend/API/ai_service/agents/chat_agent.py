@@ -51,13 +51,13 @@ class ChatAgent:
         latest_scan = await self._database.get_latest_scan(plant_id)
 
         latest_disease = latest_scan.get("disease") if latest_scan else None
-        plant_type = str(plant.get("type") or "")
+        plant_name = str(plant.get("name") or plant.get("type") or "")
 
         rag_chunks = self._rag.retrieve(
             query=message,
-            top_k=3,
-            min_score=0.50,
-            plant_name=plant_type,
+            top_k=None,
+            min_score=None,
+            plant_name=plant_name,
             disease_name=str(latest_disease) if latest_disease else None,
         )
         rag_context = self._rag.format_for_prompt(rag_chunks)
