@@ -1,0 +1,1 @@
+# GreenBuddy Backend Application

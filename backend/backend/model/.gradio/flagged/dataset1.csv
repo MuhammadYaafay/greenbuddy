@@ -1,0 +1,24 @@
+Upload a leaf image,Diagnosis,timestamp
+,,2026-03-03 01:45:59.138979
+.gradio\flagged\Upload a leaf image\86b4b1f777ef01881289\Potato-leaf-blight.webp,"🌿  **Plant:**       Potato
+🦠  **Disease:**     Late blight
+📊  **Confidence:**  68.9%
+
+---
+**Top-5 Predictions:**
+  • Potato — Late blight: 68.9%
+  • Tomato — Early blight: 4.1%
+  • Potato — Early blight: 3.4%
+  • Tomato — Bacterial spot: 1.3%
+  • Apple — Cedar apple rust: 1.1%",2026-03-03 02:11:15.389117
+.gradio\flagged\Upload a leaf image\f8ea1d43c3fe3a8c496b\Frogeye-spots-Botryosphaeria-obtusa-on-apple-leaf-FB.jpg,"🌿  **Plant:**       Apple
+🦠  **Disease:**     Cedar apple rust
+📊  **Confidence:**  90.6%
+
+---
+**Top-5 Predictions:**
+  • Apple — Cedar apple rust: 90.6%
+  • Apple — Black rot: 0.8%
+  • Raspberry — Healthy: 0.4%
+  • Corn (maize) — Northern Leaf Blight: 0.4%
+  • Tomato — Tomato mosaic virus: 0.4%",2026-03-03 02:20:23.481630
