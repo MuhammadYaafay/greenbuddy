@@ -1,92 +1,46 @@
-# GreenBuddy Mobile UI
+# GreenBuddy
 
-GreenBuddy is a modern, cross-platform mobile application designed to help users care for their plants with ease. Built using React Native and Expo, it offers a beautiful, intuitive interface and a suite of smart features for plant management, health monitoring, and AI-powered assistance.
+GreenBuddy is a plant care app: scan a plant to get an AI-assisted health diagnosis, chat with an AI assistant for plant care advice, and track a garden with care schedules and alerts.
 
-## Features
+This is a team project, built together with Adil Javed. My main contribution was the vision model used for scan diagnosis (an EfficientNetB0 classifier).
 
-### 🌱 Home Dashboard
-- Personalized greeting with user name
-- Quick actions: Scan, Ask AI, View Schedule, Add Plant
-- Garden overview: total plants, healthy plants, plants needing care
-- Urgent alerts banner
-- Preview of your plants with quick access
+This repo combines the two original project repos (mobile app and backend) into one, each with its full commit history preserved under its own folder.
 
-### 🔔 Alerts
-- View and manage plant health alerts
-- Urgent and high-priority notifications
+## Structure
 
-### 🧠 AI Assistant
-- Chat with an AI assistant for plant care advice
-- Get instant answers to plant-related questions
+- `mobile/` — React Native (Expo) mobile app. Screens for home dashboard, plant scanning, AI chat, care schedules, alerts, and profile.
+- `backend/` — FastAPI backend. Auth, plants, chat, and scan routes, plus an embedded AI service (Gemini client, vision client, RAG retrieval over Pinecone) under `backend/backend/API`.
 
-### 🔐 Authentication
-- Onboarding, login, and registration screens
-- Secure user management
+See `mobile/README.md` and `backend/README.md` for the original per-project documentation.
 
-### 🪴 Plant Management
-- Add, view, and manage your plants
-- Plant details, analytics, and scan history
-- Health status and care recommendations
+## Stack
 
-### 📅 Care Schedule
-- View and manage plant care schedules
-- Personalized recommendations
+- **Mobile:** React Native, Expo, TypeScript
+- **Backend:** Python, FastAPI, MongoDB
+- **AI:** EfficientNetB0 vision model for disease classification, Gemini for chat, Pinecone for RAG-based retrieval over plant pathology reference material
 
-### 📷 Plant Scanning
-- Scan plants using your device camera
-- Get explainable AI-powered diagnoses
-- View scan history and results
+## How to run
 
-### 👤 Profile
-- Edit user profile and preferences
-- Profile settings
+### Mobile
 
-## Tech Stack
-- **React Native** (Expo)
-- **TypeScript**
-- **Zustand** for state management
-- **React Navigation** for routing
-- **Supabase** for backend integration
-- **Lucide** icons
-
-## Project Structure
-
-```
-app.json
-index.js
-package.json
-tsconfig.json
-src/
-  app/           # Navigation and root stacks
-  features/      # Feature modules (alerts, assistant, auth, care, home, plants, profile, scan)
-  shared/        # Shared UI components, theme, and utilities
-  stores/        # Zustand stores for state management
-assets/images/   # App icons and images
+```bash
+cd mobile
+npm install
+npx expo start
 ```
 
-## Getting Started
+### Backend
 
-1. **Install dependencies:**
-   ```sh
-   npm install
-   # or
-   pnpm install
-   ```
-2. **Start the development server:**
-   ```sh
-   npm run dev
-   ```
-3. **Run on your device:**
-   - Use Expo Go app or an emulator
+```bash
+cd backend/backend
+pip install -r requirements.txt
+cp .env.sample .env   # fill in MongoDB, Pinecone, and Gemini/Google credentials
+uvicorn API.main:app --reload
+```
 
-## Scripts
-- `npm run dev` — Start Expo development server
-- `npm run build` — Build the app for web
-- `npm run lint` — Lint the codebase
-- `npm run typecheck` — TypeScript type checking
+### Data not included
 
-## Contributing
-Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
+This repo excludes two kinds of large files that aren't needed to read the code (see `.gitignore`):
 
-## License
-[MIT](LICENSE)
+- `backend/backend/rag/docs/*.pdf` — third-party plant pathology/extension PDFs used to build the RAG knowledge base. Add your own reference PDFs here before running the ingestion pipeline (`backend/backend/rag/ingest_pipeline.py`).
+- `backend/backend/model/*.pth` — trained vision model weights. Add your own trained weights, or retrain using the model code in `backend/backend/model/`.
